@@ -21,19 +21,23 @@ if (is_post()) {
         $conexao = db_connect();
         $resultado = @pg_query_params(
             $conexao,
-            'SELECT id, nome, usuario FROM usuarios WHERE usuario = $1 AND senha_hash = $2 AND ativo = TRUE LIMIT 1',
-            array($usuario, sha1($senha))
+            'SELECT id, nome, usuario, senha_hash FROM usuarios WHERE LOWER(usuario) = LOWER($1) AND ativo = TRUE LIMIT 1',
+            array($usuario)
         );
 
         if ($resultado && pg_num_rows($resultado) === 1) {
             $dados_usuario = pg_fetch_assoc($resultado);
 
-            session_regenerate_id(true);
-            $_SESSION['usuario_id'] = $dados_usuario['id'];
-            $_SESSION['usuario_nome'] = $dados_usuario['nome'];
-            $_SESSION['usuario_login'] = $dados_usuario['usuario'];
+            if (password_matches($senha, $dados_usuario['senha_hash'])) {
+                session_regenerate_id(true);
+                $_SESSION['usuario_id'] = $dados_usuario['id'];
+                $_SESSION['usuario_nome'] = $dados_usuario['nome'];
+                $_SESSION['usuario_login'] = $dados_usuario['usuario'];
 
-            redirect_to('dashboard.php');
+                redirect_to('dashboard.php');
+            } else {
+                $erro = 'Usuário ou senha inválidos.';
+            }
         } else {
             $erro = 'Usuário ou senha inválidos.';
         }
@@ -83,4 +87,3 @@ if (is_post()) {
     </div>
 </body>
 </html>
-
