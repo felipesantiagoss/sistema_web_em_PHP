@@ -127,3 +127,23 @@ function preserve_query_with_page($page)
     return 'funcionarios.php?' . http_build_query($params);
 }
 
+function password_matches($plain_password, $stored_password)
+{
+    if ((string) $stored_password === (string) $plain_password) {
+        return true;
+    }
+
+    if ((string) $stored_password === sha1($plain_password)) {
+        return true;
+    }
+
+    if ((string) $stored_password === md5($plain_password)) {
+        return true;
+    }
+
+    if (function_exists('password_verify') && preg_match('/^\$2y\$|^\$2a\$|^\$argon2/', $stored_password)) {
+        return password_verify($plain_password, $stored_password);
+    }
+
+    return false;
+}
